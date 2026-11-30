@@ -21,12 +21,14 @@ def main():
     ap.add_argument("--records", help="投稿記録.md のパス（下書き保存済みの最大回番号を加味する）")
     a = ap.parse_args()
     rows = []
+    complete = False
     for page in range(1, 21):  # 上限20ページ
         d = fetch(a.user, page)
         for c in d.get("contents", []):
             if "都市とAI" in c.get("name", ""):
                 rows.append((episode_no(c["name"]), c["name"], c.get("key"), c.get("publishAt")))
         if d.get("isLastPage"):
+            complete = True
             break
     for no, name, key, at in sorted(rows, key=lambda r: (r[0] is None, r[0] or 0)):
         print(f"{no}\t{name}\thttps://note.com/{a.user}/n/{key}\t{at}")
@@ -39,6 +41,9 @@ def main():
                     if n: nums.append(n)
         except OSError as e:
             print(f"# 投稿記録を読めない: {e}", file=sys.stderr)
+    if not complete:
+        print("# 警告: 20ページの上限に達しても最終ページに届かず、既刊の一覧は不完全。次回番号は出さない。上限を上げるか、ブラウザで確認すること")
+        sys.exit(2)
     print(f"# 次回番号の候補: {max(nums) + 1 if nums else 'TODO(既刊なし。確認)'}")
     print("# 回番号が取れない記事（番外編等）は TODO T4 を確認")
 
