@@ -8,7 +8,7 @@ description: |
   - 「データ分析から政策提言・事業計画までつなげたい」
   - 「e-Stat・国勢調査・国土数値情報・衛星データで分析したい」
   - 「機械学習・統計モデルで都市・まちづくり・行政課題を分析したい」
-  - 「川崎市・横浜市・首都圏の地域課題をデータで可視化・分析したい」
+  - 「政令指定都市・首都圏の地域課題をデータで可視化・分析したい」
   - 「EDA・モデル構築・モデル比較を経て政策に落とし込みたい」
   入口は「漠然とした社会課題の一言」でよい。16ステップで政策提言・事業計画まで導く。
   データ・政策・まちづくりの文脈では積極的に起動すること。
@@ -54,7 +54,7 @@ description: |
 - コードはすべてAnaconda/JupyterLab・Google Colab両対応で生成する
 - ハルシネーションのリスクがある箇所は必ず「⚠️ 要確認」と付記する
 - **問いの種類を STEP03 で決める**：記述（何が起きているか）／予測（次に何が起きるか）／因果（何をすれば変わるか）。政策提言の多くは因果の問いであり、予測モデルの重要度だけでは「何をすれば変わるか」は言えない。手法の選び方・検証・結果の読み方は `data-science-foundations` を併用する
-- 関連スキル：地図は `urban-basemap-gis`、制度・事業方式・事例は `urban-development-practice`、法令は `japan-law-research`、川崎市／東京都・横浜市の事実は `kawasaki-admin-reference`／`metro-gov-reference`、提言の骨格は `logic-storyline`、資料化は `kmr-visual-deliverables`、検証は `deliverable-verifier`
+- 関連スキル：地図は `urban-basemap-gis`、制度・事業方式・事例は `urban-development-practice`、法令は `japan-law-research`、対象の自治体／東京都・横浜市の事実は `local-gov-reference`／`metro-gov-reference`、提言の骨格は `logic-storyline`、資料化は `kmr-visual-deliverables`、検証は `deliverable-verifier`
 
 ---
 

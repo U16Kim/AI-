@@ -35,8 +35,6 @@
 
 | ソース名 | URL | 主なデータ |
 |---|---|---|
-| 川崎市オープンデータ | https://www.city.kawasaki.jp/opendata | 人口・財政・施設・福祉 |
-| 川崎市統計書 | https://www.city.kawasaki.jp/shisei/category/51-4-0-0-0-0-0-0-0-0.html | 年度版 詳細統計 |
 | 横浜市オープンデータ | https://data.city.yokohama.lg.jp | 人口・交通・環境 |
 | 東京都オープンデータカタログ | https://catalog.data.metro.tokyo.lg.jp | 都政全般の統計 |
 | 神奈川県オープンデータ | https://www.pref.kanagawa.jp/osirase/opendata | 県内市町村横断データ |
@@ -79,7 +77,7 @@
 ② e-Stat で詳細統計データを検索
       ↓ 地域別・時系列の精細データ
 ③ 自治体オープンデータポータルで補完
-      ↓ 川崎市・横浜市・神奈川県など
+      ↓ 対象の市・都道府県のポータル
 ④ 国土数値情報・不動産情報ライブラリでGIS/空間データを取得
 ⑤ 衛星データ（GEE）で環境・土地被覆データを補完
 ⑥ 国際比較が必要なら OECD/World Bank
@@ -115,8 +113,8 @@ def search_estat(keyword: str, limit: int = 20) -> list:
 # ─────────────────────────────────────────────────────
 RESAS_API_KEY = "YOUR_RESAS_KEY"  # https://opendata.resas-portal.go.jp で登録
 
-def get_resas_population(pref_code: int = 14, city_code: str = "14130") -> pd.DataFrame:
-    """RESAS から人口構成データを取得する（神奈川県=14, 川崎市=14130）"""
+def get_resas_population(pref_code: int = 12, city_code: str = "12100") -> pd.DataFrame:
+    """RESAS から人口構成データを取得する（千葉県=12, 千葉市=12100）"""
     url = "https://opendata.resas-portal.go.jp/api/v1/population/composition/perYear"
     headers = {"X-API-KEY": RESAS_API_KEY}
     params = {"prefCode": pref_code, "cityCode": city_code}
@@ -214,16 +212,16 @@ def get_oecd_data(dataset: str = "HH_DASH", subject: str = "INEQ") -> pd.DataFra
 # 利用例
 # ─────────────────────────────────────────────────────
 # e-Stat 検索
-tables = search_estat("人口 川崎市")
+tables = search_estat("人口 千葉市")
 
 # RESAS 人口
-# df_pop = get_resas_population(pref_code=14, city_code="14130")
+# df_pop = get_resas_population(pref_code=12, city_code="12100")
 
 # DATA.GO.JP 検索
-# df_gov = search_datagov("川崎市 子育て")
+# df_gov = search_datagov("千葉市 子育て")
 
-# OSM 保育所取得（川崎市役所付近）
-# df_nursery = get_osm_facilities(lat=35.5308, lon=139.7028, amenity="kindergarten")
+# OSM 保育所取得（千葉市役所付近）
+# df_nursery = get_osm_facilities(lat=35.6073, lon=140.1064, amenity="kindergarten")
 ```
 
 ---
@@ -248,7 +246,7 @@ def download_estat(stats_data_id: str,
     Parameters
     ----------
     stats_data_id : str   e-StatのデータセットID（STEP04で確認）
-    area_code     : str   地域コード（川崎市="14130", 神奈川県="14"）
+    area_code     : str   地域コード（千葉市="12100", 千葉県="12"）
     save_path     : str   CSVの保存先パス（例: "data/raw/population.csv"）
     """
     url = "https://api.e-stat.go.jp/rest/3.0/app/json/getStatsData"
@@ -292,11 +290,11 @@ def download_estat(stats_data_id: str,
     print(f"取得完了：{len(df)}行 × {len(df.columns)}列")
     return df
 
-# 利用例（国勢調査 川崎市）
+# 利用例（国勢調査 千葉市）
 df_raw = download_estat(
     stats_data_id="0000010101",
-    area_code="14130",
-    save_path="data/raw/population_kawasaki.csv"
+    area_code="12100",
+    save_path="data/raw/population_city.csv"
 )
 ```
 

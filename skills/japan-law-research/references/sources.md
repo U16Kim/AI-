@@ -12,7 +12,7 @@ URLは変わることがある。開けない場合は、名称で検索して�
 | 公布された法令の原文 | 官報 https://www.kanpou.go.jp/ | 公布日と正文の確認 |
 | 告示・通知・ガイドライン | 所管省庁のサイト | 「技術的助言」「運用指針」「Q&A」。発出日と番号を控える |
 | 意見公募の結果 | e-Govパブリック・コメント https://public-comment.e-gov.go.jp/ | 政省令の考え方、意見への回答 |
-| 条例・規則 | 各自治体の例規集 | 川崎市は `kawasaki-admin-reference`、東京都・横浜市は `metro-gov-reference` |
+| 条例・規則 | 各自治体の例規集 | 対象の自治体は `local-gov-reference`、東京都・横浜市は `metro-gov-reference` |
 
 ## 2. 判例・裁決
 

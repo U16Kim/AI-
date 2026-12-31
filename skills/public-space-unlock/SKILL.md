@@ -274,7 +274,7 @@ Park-PFIは特定公園施設の整備義務があり初期投資が大きい。
 |---|---|
 | 条文・判例を現行のもので確認する（公の施設の利用拒否、行政財産の目的外使用の裁量、政教分離と使用料免除など） | japan-law-research |
 | 建物の用途変更・既存不適格・仮設建築物、事業収支、PFI・指定管理との比較 | urban-development-practice |
-| 川崎市の官民連携の枠組み・要綱 | kawasaki-admin-reference |
+| 対象の自治体の官民連携の枠組み・要綱 | local-gov-reference |
 | 東京都・横浜市の窓口と制度（共創フロント、Park-PPP Yokohama など） | metro-gov-reference |
 | 低利用スコアの統計的な妥当性、利用効果の検証 | data-science-foundations |
 | 地図の作成 | urban-basemap-gis |

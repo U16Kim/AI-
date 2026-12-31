@@ -4,9 +4,9 @@
 
 | 課題タイプ | 第1候補 | 第2候補 | 第3候補 |
 |---|---|---|---|
-| 人口・世帯・移動 | e-Stat（国勢調査） | RESAS | 川崎市統計書 |
-| 子育て・保育 | e-Stat（社会福祉施設調査） | 川崎市オープンデータ | RESAS |
-| 教育 | e-Stat（学校基本調査） | 川崎市・各県教委 | OECD Education |
+| 人口・世帯・移動 | e-Stat（国勢調査） | RESAS | 各市の統計書 |
+| 子育て・保育 | e-Stat（社会福祉施設調査） | 各市のオープンデータ | RESAS |
+| 教育 | e-Stat（学校基本調査） | 各市・各県教委 | OECD Education |
 | 高齢化・福祉 | e-Stat（社会保障統計） | 厚労省API | IPSS将来推計 |
 | 土地利用・都市 | 国土数値情報 | 都市計画基礎調査 | G空間情報センター |
 | 地価・不動産 | 不動産情報ライブラリ | e-Stat（地価公示） | 国交省土地総合情報 |
@@ -14,9 +14,9 @@
 | 雇用・賃金 | e-Stat（労働力調査） | 厚労省賃金統計API | OECD Labour |
 | 環境・気候 | Google Earth Engine | 気象庁AMeDAS | 環境省GISデータ |
 | 交通・人流 | 国交省PT調査 | V-RESAS（人流） | GTFS |
-| 施設・POI | 国土数値情報 | OpenStreetMap | 川崎市GISデータ |
+| 施設・POI | 国土数値情報 | OpenStreetMap | 各市のGISデータ |
 | 国際比較 | OECD Data | World Bank | UN Data |
-| 行政財政 | 総務省地方財政状況 | 川崎市予算決算書 | e-Stat |
+| 行政財政 | 総務省地方財政状況 | 各市の予算決算書 | e-Stat |
 | 衛星・標高 | Google Earth Engine | 国土地理院 | NASA Earthdata |
 
 ---
@@ -49,7 +49,7 @@ def download_estat(stats_data_id: str, area_code: str = None) -> pd.DataFrame:
     df["value"] = pd.to_numeric(df["$"], errors="coerce")
     return df
 
-# よく使うstatsDataId（川崎市 area_code="14130"）
+# よく使うstatsDataId（千葉市 area_code="12100"）
 ESTAT_IDS = {
     "国勢調査_人口":         "0000010101",
     "住民基本台帳_人口移動":  "0000010030",
@@ -76,7 +76,7 @@ def search_datagov(keyword: str, rows: int = 20) -> pd.DataFrame:
     } for r in results])
 
 # 利用例
-df = search_datagov("川崎市 保育所")
+df = search_datagov("千葉市 保育所")
 ```
 
 ### RESAS（地域経済分析システム）
@@ -108,8 +108,8 @@ def resas_industry(pref_code: int, city_code: str) -> pd.DataFrame:
                        headers=HEADERS, params={"prefCode": pref_code, "cityCode": city_code})
     return pd.DataFrame(res.json().get("result", {}).get("data", []))
 
-# 利用例（川崎市：prefCode=14, cityCode="14130"）
-df_pop = resas_population(14, "14130")
+# 利用例（千葉市：prefCode=12, cityCode="12100"）
+df_pop = resas_population(12, "12100")
 ```
 
 ### V-RESAS（コロナ影響・人流・消費）
@@ -182,8 +182,6 @@ def get_land_price(pref_code: int, year: int) -> pd.DataFrame:
 
 | 自治体 | ポータルURL | API |
 |---|---|---|
-| 川崎市 | https://www.city.kawasaki.jp/opendata/ | 一部Socrata |
-| 川崎市統計書 | https://www.city.kawasaki.jp/shisei/category/51-4-0-0-0-0-0-0-0-0.html | Excel/PDF |
 | 横浜市 | https://data.city.yokohama.lg.jp | CKAN API |
 | 東京都 | https://catalog.data.metro.tokyo.lg.jp | CKAN API |
 | 神奈川県 | https://www.pref.kanagawa.jp/osirase/opendata/ | ❌ |
@@ -210,13 +208,13 @@ import ee
 ee.Authenticate()
 ee.Initialize(project="YOUR_PROJECT")
 
-# Sentinel-2 NDVI（川崎市範囲）
-kawasaki_bbox = ee.Geometry.BBox(139.45, 35.47, 139.65, 35.63)
+# Sentinel-2 NDVI（千葉市範囲）
+city_bbox = ee.Geometry.BBox(140.02, 35.50, 140.31, 35.72)
 
 def get_ndvi(year: int, month_start: int = 6, month_end: int = 8) -> ee.Image:
     """指定年の夏季平均NDVIを返す"""
     collection = (ee.ImageCollection("COPERNICUS/S2_SR_HARMONIZED")
-                  .filterBounds(kawasaki_bbox)
+                  .filterBounds(city_bbox)
                   .filterDate(f"{year}-{month_start:02d}-01", f"{year}-{month_end:02d}-30")
                   .filter(ee.Filter.lt("CLOUDY_PIXEL_PERCENTAGE", 20))
                   .map(lambda img: img.normalizedDifference(["B8","B4"]).rename("NDVI")))
@@ -226,7 +224,7 @@ def get_ndvi(year: int, month_start: int = 6, month_end: int = 8) -> ee.Image:
 def get_lst(year: int) -> ee.Image:
     """指定年の夏季平均地表面温度（LST）を返す"""
     collection = (ee.ImageCollection("LANDSAT/LC09/C02/T1_L2")
-                  .filterBounds(kawasaki_bbox)
+                  .filterBounds(city_bbox)
                   .filterDate(f"{year}-06-01", f"{year}-09-30")
                   .map(lambda img: img.select("ST_B10").multiply(0.00341802).add(149.0 - 273.15).rename("LST_C")))
     return collection.mean()
@@ -239,12 +237,12 @@ def get_lst(year: int) -> ee.Image:
 def download_amedas(station_no: str, year: int, month: int) -> pd.DataFrame:
     """AMeDASの月別データをスクレイピングで取得する（公式APIなし）"""
     url = (f"https://www.data.jma.go.jp/obd/stats/etrn/view/daily_s1.php"
-           f"?prec_no=46&block_no={station_no}&year={year}&month={month}&day=&view=")
+           f"?prec_no=45&block_no={station_no}&year={year}&month={month}&day=&view=")
     df = pd.read_html(url, header=[0,1])[0]
     return df
 
-# 川崎（アメダス川崎局の番号は要確認）
-# df_weather = download_amedas("47670", 2023, 7)
+# 千葉（観測所の番号は要確認）
+# df_weather = download_amedas("47682", 2023, 7)
 ```
 
 ---
@@ -287,8 +285,8 @@ def get_osm_facilities(lat: float, lon: float,
     print(f"[OSM] {amenity}：{len(df)}件（半径{radius_m}m）")
     return df
 
-# 利用例（川崎市役所周辺 3km の保育所）
-df_nursery = get_osm_facilities(35.5308, 139.7028, 3000, "kindergarten")
+# 利用例（千葉市役所周辺 3km の保育所）
+df_nursery = get_osm_facilities(35.6073, 140.1064, 3000, "kindergarten")
 ```
 
 ### 国土地理院 標高・地形API
@@ -373,18 +371,18 @@ def get_worldbank(indicator: str, country: str = "JP",
 
 ---
 
-## 主要地域コード（川崎市・近隣）
+## 主要地域コード（首都圏の例）
 
 | 地域 | 都道府県コード | 市区町村コード | RESAS prefCode | RESAS cityCode |
 |---|---|---|---|---|
 | 神奈川県 | 14 | - | 14 | - |
-| 川崎市 | 14 | 14130 | 14 | 14130 |
-| 川崎区 | 14 | 14131 | 14 | 14131 |
-| 幸区 | 14 | 14132 | 14 | 14132 |
-| 中原区 | 14 | 14133 | 14 | 14133 |
-| 高津区 | 14 | 14134 | 14 | 14134 |
-| 多摩区 | 14 | 14135 | 14 | 14135 |
-| 宮前区 | 14 | 14136 | 14 | 14136 |
-| 麻生区 | 14 | 14137 | 14 | 14137 |
+| 千葉県 | 12 | - | 12 | - |
+| 千葉市 | 12 | 12100 | 12 | 12100 |
+| 千葉市中央区 | 12 | 12101 | 12 | 12101 |
+| 千葉市花見川区 | 12 | 12102 | 12 | 12102 |
+| 千葉市稲毛区 | 12 | 12103 | 12 | 12103 |
+| 千葉市若葉区 | 12 | 12104 | 12 | 12104 |
+| 千葉市緑区 | 12 | 12105 | 12 | 12105 |
+| 千葉市美浜区 | 12 | 12106 | 12 | 12106 |
 | 横浜市 | 14 | 14100 | 14 | 14100 |
 | 東京都 | 13 | - | 13 | - |

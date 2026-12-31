@@ -127,4 +127,4 @@ Step 3・Step 4で洗い出した不明点・指摘事項を、実務で使え�
 | 都市・建築・PPPの専門的な論点を掘る | urban-development-practice |
 | データ分析の妥当性を見る | data-science-foundations |
 | 資料を受けて判断する | decision-support |
-| 川崎市／東京都・横浜市の事実と突き合わせる | kawasaki-admin-reference / metro-gov-reference |
+| 対象の自治体／東京都・横浜市の事実と突き合わせる | local-gov-reference / metro-gov-reference |

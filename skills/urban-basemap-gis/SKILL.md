@@ -1,6 +1,6 @@
 ---
 name: urban-basemap-gis
-description: "自治体（市区町村・区）の都市分析・政策分析のために、行政区域（国土数値情報の行政区域データ N03）と\nOpenStreetMap（道路・鉄道・駅・水域・公園・建物・学校・保育施設・病院など）をダウンロードし、\n可視化の「ベースマップ」を作って、統計指標（人口・待機児童・高齢化率など）を重ねた地図にするスキル。\nQGIS・Tableau 用のファイル（GeoPackage/GeoJSON/CSV）への書き出しまで行う。\n次のような依頼では、「地図」「GIS」の語がなくても必ずこのスキルを使うこと：\n「川崎市（横浜市・東京23区など）を地図で可視化したい」「区ごとの指標を色分け地図にしたい」\n「行政区域のGISデータを取ってきて」「OSMで施設・道路・駅を取得したい」「ベースマップを作りたい」\n「コロプレス図／塗り分け地図を作りたい」「QGISやTableauで使える地図データが欲しい」\n「施設の分布と行政区域を重ねて見たい」。policy-data-workflow の STEP04（空間データ）・STEP09（可視化）とも連携する。\n"
+description: "自治体（市区町村・区）の都市分析・政策分析のために、行政区域（国土数値情報の行政区域データ N03）と\nOpenStreetMap（道路・鉄道・駅・水域・公園・建物・学校・保育施設・病院など）をダウンロードし、\n可視化の「ベースマップ」を作って、統計指標（人口・待機児童・高齢化率など）を重ねた地図にするスキル。\nQGIS・Tableau 用のファイル（GeoPackage/GeoJSON/CSV）への書き出しまで行う。\n次のような依頼では、「地図」「GIS」の語がなくても必ずこのスキルを使うこと：\n「千葉市（横浜市・東京23区など）を地図で可視化したい」「区ごとの指標を色分け地図にしたい」\n「行政区域のGISデータを取ってきて」「OSMで施設・道路・駅を取得したい」「ベースマップを作りたい」\n「コロプレス図／塗り分け地図を作りたい」「QGISやTableauで使える地図データが欲しい」\n「施設の分布と行政区域を重ねて見たい」。policy-data-workflow の STEP04（空間データ）・STEP09（可視化）とも連携する。\n"
 ---
 
 # 自治体の都市分析のためのベースマップ作成（行政区域＋OSM）
@@ -32,21 +32,21 @@ OSMや行政区域のデータは、取得に時間がかかり、公開サー�
 ## 4. 手順
 
 ### ▶ STEP 1：範囲を決める
-対象（例：川崎市の7区）を確認する。曖昧なら `AskUserQuestion` で、**単位（区ごと／市まるごと）**と**入れたい要素（道路・鉄道・駅・水域・公園・施設・建物）**を聞く。
-自治体コードは5桁（川崎市7区＝14131〜14137、川崎市＝14130、横浜市＝14100、東京都＝13xxx）。区名を使うか、コードの前方一致（`code_prefix="1413"`）で指定する。
+対象（例：千葉市の6区）を確認する。曖昧なら `AskUserQuestion` で、**単位（区ごと／市まるごと）**と**入れたい要素（道路・鉄道・駅・水域・公園・施設・建物）**を聞く。
+自治体コードは5桁（千葉市6区＝12101〜12106、千葉市＝12100、横浜市＝14100、東京都＝13xxx）。区名を使うか、コードの前方一致（`code_prefix="1210"`）で指定する。
 
 ### ▶ STEP 2：行政区域を取得して整える
 1. あなたが、ブラウザで https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html を開く（年は最新版を選ぶ）。
-2. 表の「神奈川県」の行にある `N03-20260101_14_GML.zip` をクリックして保存する（都道府県コード14＝神奈川県）。利用規約に同意するよう求められた場合は内容を確認する。
+2. 表の「千葉県」の行にある `N03-20260101_12_GML.zip` をクリックして保存する（都道府県コード12＝千葉県）。利用規約に同意するよう求められた場合は内容を確認する。
 3. あなたが、次を実行する。
 
 ```python
 import sys; sys.path.append("scripts")
 import basemap as bm
 
-admin = bm.read_n03("data/N03-20260101_14_GML.zip")      # zipのまま読める（Shapefile/GeoJSONを自動で探す）
-kawasaki = bm.select_area(admin, code_prefix="1413")     # 川崎市の7区（飛び地は複数行のまま）
-kawasaki = bm.dissolve_admin(kawasaki, level="ward")     # 区ごとに1行へまとめる（市全体なら level="city"）
+admin = bm.read_n03("data/N03-20260101_12_GML.zip")      # zipのまま読める（Shapefile/GeoJSONを自動で探す）
+city = bm.select_area(admin, code_prefix="1210")     # 千葉市の6区（飛び地は複数行のまま）
+city = bm.dissolve_admin(city, level="ward")     # 区ごとに1行へまとめる（市全体なら level="city"）
 ```
 - `download_n03()` で自動取得もできるが、実際のダウンロードURLを確認できていないため推定。**失敗したら上の手動手順を使う**（関数が手順を表示する）。
 - N03 の属性：都道府県名・郡/政令市名・市区町村名（政令市は区名）・行政区域コード（5桁）。座標系は JGD2011（経緯度）。
@@ -55,7 +55,7 @@ kawasaki = bm.dissolve_admin(kawasaki, level="ward")     # 区ごとに1行へ�
 ### ▶ STEP 3：OSMデータを取得して保存する
 ```python
 layers = ["roads", "rail", "stations", "water", "parks"]    # まず軽い基本セット
-osm = bm.fetch_osm_layers(kawasaki, layers, cache_dir="data/osm")
+osm = bm.fetch_osm_layers(city, layers, cache_dir="data/osm")
 ```
 レイヤーは `OSM_LAYERS` から選ぶ（`roads` 道路／`rail` 鉄道／`stations` 駅／`water` 水面／`waterways` 河川／`parks` 公園／`schools` 学校／`childcare` 幼稚園・保育施設／`hospitals` 病院／`supermarkets` スーパー／`buildings` 建物／`roads_all` 歩行者道を含む全道路）。
 
@@ -72,17 +72,17 @@ osm = bm.fetch_osm_layers(kawasaki, layers, cache_dir="data/osm")
 
 ### ▶ STEP 4：描く
 ```python
-fig = bm.draw_basemap(kawasaki, osm, title="川崎市 ベースマップ", save_path="output/basemap.png")
+fig = bm.draw_basemap(city, osm, title="千葉市 ベースマップ", save_path="output/basemap.png")
 ```
 統計を塗り分けるとき：
 ```python
-joined = bm.join_stats(kawasaki, df_stats, stats_code_col="自治体コード")      # 6桁コードも自動で5桁に直す
+joined = bm.join_stats(city, df_stats, stats_code_col="自治体コード")      # 6桁コードも自動で5桁に直す
 fig = bm.plot_choropleth(joined, "待機児童数", osm, title="区別 待機児童数",
                          k=4, fmt="{:,.0f}", save_path="output/choropleth.png")
 bm.plot_points(fig.axes[0], osm["schools"], bm.pick_local_crs(joined), label="学校")   # 施設の点を重ねる
 ```
 **デザイン指針（理由つき）**
-- 階級は**3〜5**。区が7つしかないのに10階級に分けても意味がない。`classify` の既定は分位数（各階級の数が同じ）。値の幅で見せたいなら `scheme="equal"`、基準値がある指標（国の目標値など）は `bins=[...]` で指定する。
+- 階級は**3〜5**。区が6つしかないのに10階級に分けても意味がない。`classify` の既定は分位数（各階級の数が同じ）。値の幅で見せたいなら `scheme="equal"`、基準値がある指標（国の目標値など）は `bins=[...]` で指定する。
 - 凡例は**数値の範囲を「以上・超・以下」で明記**する（階級の切り方で印象が変わるため）。
 - 欠損・秘匿は**灰色の「データなし」**で示す。0と混ぜない。
 - 面積・距離を測るときは投影座標系を使う。`pick_local_crs()` が、首都圏4都県は平面直角座標系Ⅸ系（EPSG:6677）、それ以外は UTM を推定して選ぶ（後者は⚠️精密な面積計算には座標系の確認が必要）。
@@ -91,17 +91,17 @@ bm.plot_points(fig.axes[0], osm["schools"], bm.pick_local_crs(joined), label="�
 
 ### ▶ STEP 5：QGIS・Tableau 用に書き出す
 ```python
-paths = bm.export_layers({"admin": joined, **osm}, "output/gis", "kawasaki")
+paths = bm.export_layers({"admin": joined, **osm}, "output/gis", "city")
 ```
 | 出力 | 使い方 |
 |---|---|
-| `kawasaki.gpkg` | QGIS で全レイヤーをまとめて読み込む（GeoPackage。操作手順は `references/qgis-clickflow.md`） |
-| `kawasaki_admin.geojson` | Tableau で行政区域を読み込む（⚠️ Tableauの対応形式は版により異なる。読めなければ Shapefile で書き出す） |
-| `kawasaki_admin.csv` | 属性＋中心点の経度・緯度。Tableau・Excel で点として使う |
+| `city.gpkg` | QGIS で全レイヤーをまとめて読み込む（GeoPackage。操作手順は `references/qgis-clickflow.md`） |
+| `city_admin.geojson` | Tableau で行政区域を読み込む（⚠️ Tableauの対応形式は版により異なる。読めなければ Shapefile で書き出す） |
+| `city_admin.csv` | 属性＋中心点の経度・緯度。Tableau・Excel で点として使う |
 
 ## 5. policy-data-workflow との連携
 - STEP04（データ検索）で空間データが要るとき → このスキルの STEP2〜3 を実行し、`data/` に保存する。
-- STEP09（可視化）・STEP10（空間分析）→ `join_stats` で統計を結合し、`plot_choropleth` で地図化する。モランI（空間的な偏りの検定）は policy-data-workflow の `morans_i` に、`kawasaki`（行政区域）と指標列を渡す。
+- STEP09（可視化）・STEP10（空間分析）→ `join_stats` で統計を結合し、`plot_choropleth` で地図化する。モランI（空間的な偏りの検定）は policy-data-workflow の `morans_i` に、`city`（行政区域）と指標列を渡す。
 - 結合キーは**5桁の自治体コード**。e-Stat 等の6桁コードは `to_jis5()` で先頭5桁に直る。結合できなかった区域は関数が警告する（合併・区の新設・コード体系の違いが原因のことが多い）。
 
 ### 統計としての注意（地図は誤解を生みやすい）
@@ -116,7 +116,7 @@ paths = bm.export_layers({"admin": joined, **osm}, "output/gis", "kawasaki")
 |---|---|
 | OSM取得が途中で失敗する | 区が大きい・レイヤーが重い。`chunk=True` のまま、`buildings` は後回しにして1レイヤーずつ取得する。429/406 は30秒待つ（コードが再試行する） |
 | 地図の文字が □ になる | 日本語フォント未設定。`pip install matplotlib-fontja` |
-| 川崎区の島（東扇島等）が別ポリゴンで出る | 正常（飛び地）。`dissolve_admin` で区ごとに1行にまとめる |
+| 同じ区の島や離れた土地が別ポリゴンで出る | 正常（飛び地）。`dissolve_admin` で区ごとに1行にまとめる |
 | 統計が結合できない | コードが数値で先頭0が落ちている／6桁／区と市の粒度違い。`join_stats` の警告を見る |
 | 面積が極端にずれる | 経緯度のまま面積計算している。`pick_local_crs()` の座標系に変換してから計算する |
 

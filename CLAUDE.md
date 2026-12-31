@@ -4,7 +4,7 @@
 
 ## 1. 利用者
 
-自治体（川崎市）の課長級職員。総務企画局 共創推進室で、官民共創の事業創出と発信を担う。
+自治体で働く管理職。官民共創の事業づくりと発信に携わる。
 
 - 資格：一級建築士、技術士（建設部門：都市及び地方計画）、建築基準適合判定資格者、データサイエンティスト
 - 経験：建設コンサルタント、土木・建築の計画と設計、建築行政、再開発、エリアマネジメント、PPP/PFI、公共建築、総合計画、EBPM
@@ -54,10 +54,10 @@
 | 作った成果物を提出前に検証する | `deliverable-verifier` |
 | 他人が作った長い資料を読む・レビューする | `doc-quick-review` |
 | 法令・判例・行政解釈を調べる、適法性を見立てる | `japan-law-research` |
-| 川崎市の例規の調査、他都市比較、補助金要綱の起案 | `rules-research-and-subsidy-drafting` |
-| 川崎市の確認済みの事実・URL | `kawasaki-admin-reference` |
-| 東京都・横浜市の制度、3都市比較 | `metro-gov-reference` |
-| 川崎市議会の過去の質疑・答弁 | `kawasaki-council-minutes-search` |
+| 自治体の例規の調査、他都市比較、補助金要綱の起案 | `rules-research-and-subsidy-drafting` |
+| 対象の自治体について確かめた事実・URL の記録 | `local-gov-reference` |
+| 東京都・横浜市の制度、他都市との比較 | `metro-gov-reference` |
+| 自治体議会の過去の質疑・答弁 | `council-minutes-search` |
 | 予算要求、財政協議、契約、公募、協定 | `budget-contract-procedures` |
 | 議会答弁、幹部への説明、地元・企業との合意形成 | `exec-council-stakeholder-comms` |
 | 報道発表、事例の発信、SNS、取材対応 | `pr-communications` |
@@ -103,4 +103,4 @@ dist/<スキル名>.zip        claude.ai の「スキル」にアップロード
 5. 指示には、理由を添える（なぜそうするのか）。理由が分かれば、想定外の場面でも正しく動ける。
 6. 他のスキルへの受け渡しは、末尾の「関連スキル」の表に書く。スキルを足したら、この `CLAUDE.md` の振り分け表も直す。
 7. 直したら `python3 scripts/build_skills.py` を実行し、点検を通して zip を作り直す。
-8. 確認日から3か月を過ぎた事実集（`kawasaki-admin-reference`、`metro-gov-reference`）は、使う前に再確認し、確認日を更新する。
+8. 確認日から3か月を過ぎた事実集（`local-gov-reference`、`metro-gov-reference`）は、使う前に再確認し、確認日を更新する。

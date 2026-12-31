@@ -23,8 +23,8 @@ Obsidian Vault の `世界情勢/` フォルダを、Notion「📰 ニュース�
 ## 前提となる場所
 
 - Obsidianフォルダ：ユーザーが接続した Obsidian Vault 内の `世界情勢/`（未接続なら `mcp__cowork__request_cowork_directory` で接続を依頼）
-- Notion DB：`collection://05cae00a-bbb3-40b5-ad02-565e2f8ac722`（「ニュースアーカイブ DB」）
-  - 主要カラム：`date:日付:start` / `カテゴリ`（国際情勢・世界経済・日本金融市場・首都圏・川崎・政策・行政・テクノロジー・AI・総合）/ `重要度` / `見出し一覧` / `詳細サマリー` / `出典・参考URL` / `川崎市への示唆`
+- Notion DB：`collection://<自分のデータベースのID>`（「ニュースアーカイブ DB」）
+  - 主要カラム：`date:日付:start` / `カテゴリ`（国際情勢・世界経済・日本金融市場・首都圏・自治体・政策・行政・テクノロジー・AI・総合）/ `重要度` / `見出し一覧` / `詳細サマリー` / `出典・参考URL` / `自治体への示唆`（列名は、実際のデータベースに合わせて直す）
 
 ## 手順
 
@@ -38,7 +38,7 @@ Obsidian Vault の `世界情勢/` フォルダを、Notion「📰 ニュース�
 
 ```sql
 SELECT date("date:日付:start") d, "カテゴリ" cat, "重要度" imp, "見出し一覧" h, "詳細サマリー" s, "出典・参考URL" u
-FROM "collection://05cae00a-bbb3-40b5-ad02-565e2f8ac722"
+FROM "collection://<自分のデータベースのID>"
 WHERE date("date:日付:start") > '<前回更新日>'
 ORDER BY d
 ```

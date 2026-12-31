@@ -78,7 +78,7 @@ Colabの場合は冒頭に `!pip install geopandas folium` を付す。
 ### 基本パターン
 
 ```python
-# 誰が：分析者（木村さん）が
+# 誰が：分析者が
 # どのアプリで：JupyterLab または Google Colab で
 # 何を：公有施設データと小地域人口データを
 # どうする：結合し、低利用スコアを算出してランキングする

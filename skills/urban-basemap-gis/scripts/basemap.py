@@ -3,12 +3,12 @@
 使い方（Anaconda/JupyterLab・Google Colab 共通）:
     import sys; sys.path.append("scripts")
     import basemap as bm
-    admin = bm.read_n03("data/N03-20260101_14_GML.zip")          # ① 行政区域を読む
-    kawasaki = bm.select_area(admin, code_prefix="1413")         # ② 川崎市の7区を選ぶ
-    kawasaki = bm.dissolve_admin(kawasaki, level="ward")         #    飛び地・島を区ごとに1つにまとめる
-    osm = bm.fetch_osm_layers(kawasaki, ["roads", "rail", "stations", "water", "parks"])   # ③ OSMを取る
-    fig = bm.draw_basemap(kawasaki, osm, title="川崎市 ベースマップ")                       # ④ 描く
-    bm.export_layers({"admin": kawasaki, **osm}, "output/gis", "kawasaki")                 # ⑤ QGIS/Tableau用に書き出す
+    admin = bm.read_n03("data/N03-20260101_12_GML.zip")          # ① 行政区域を読む
+    city = bm.select_area(admin, code_prefix="1210")         # ② 千葉市の6区を選ぶ
+    city = bm.dissolve_admin(city, level="ward")         #    飛び地・島を区ごとに1つにまとめる
+    osm = bm.fetch_osm_layers(city, ["roads", "rail", "stations", "water", "parks"])   # ③ OSMを取る
+    fig = bm.draw_basemap(city, osm, title="千葉市 ベースマップ")                       # ④ 描く
+    bm.export_layers({"admin": city, **osm}, "output/gis", "city")                 # ⑤ QGIS/Tableau用に書き出す
 
 データの出典表記（必須）
 - 行政区域：国土数値情報（行政区域データ）。ライセンス CC BY 4.0。原典表示は取得ページの最新の記載に従う。
@@ -110,7 +110,7 @@ def pick_local_crs(gdf: gpd.GeoDataFrame, pref_code: Optional[str] = None):
 def download_n03(pref_code: str, year: int = 2026, out_dir: str = "data") -> str:
     """国土数値情報の行政区域データ（都道府県別zip）をダウンロードする。
 
-    ファイル名は一次情報で確認済み（例：N03-20260101_14_GML.zip、14＝神奈川県）。
+    ファイル名は一次情報で確認済み（例：N03-20260101_12_GML.zip、14＝神奈川県）。
     ⚠️ 実際のダウンロードURLは配布ページから読み取れなかったため、下の形式は推定。
        失敗したら配布ページ（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html）から
        手動でダウンロードし、read_n03() にそのzipのパスを渡す。
@@ -197,9 +197,9 @@ def select_area(admin: gpd.GeoDataFrame, name: Optional[str] = None,
                 codes: Optional[Iterable[str]] = None, code_prefix: Optional[str] = None) -> gpd.GeoDataFrame:
     """対象の自治体だけを取り出す。
 
-    name        : "川崎市"（政令市名）や "川崎区"（区名）。政令市名なら全区が対象になる
-    codes       : ["14131", "14132"] のようにコードを列挙
-    code_prefix : "1413" → 川崎市の7区（14131〜14137）。"13" → 東京都
+    name        : "千葉市"（政令市名）や "花見川区"（区名）。政令市名なら全区が対象になる
+    codes       : ["12101", "12102"] のようにコードを列挙
+    code_prefix : "1210" → 千葉市の6区（12101〜12106）。"13" → 東京都
     """
     mask = pd.Series(False, index=admin.index)
     if name:
@@ -210,7 +210,7 @@ def select_area(admin: gpd.GeoDataFrame, name: Optional[str] = None,
         mask |= admin["市区町村コード"].str.startswith(str(code_prefix))
     out = admin[mask].copy()
     if out.empty:
-        raise ValueError("該当する行政区域がありません。名称・コードを確認してください（例：name='川崎市'）。")
+        raise ValueError("該当する行政区域がありません。名称・コードを確認してください（例：name='千葉市'）。")
     return out.reset_index(drop=True)
 
 
@@ -218,7 +218,7 @@ def dissolve_admin(admin: gpd.GeoDataFrame, level: str = "ward") -> gpd.GeoDataF
     """同じ自治体に属する複数ポリゴン（飛び地・島）を1つにまとめる。
 
     level="ward" : 市区町村コード単位（政令市は区単位）。既定。
-    level="city" : 政令市の区を市にまとめる（川崎市7区 → 川崎市1つ）。市コードは政令市の表で補う。
+    level="city" : 政令市の区を市にまとめる（千葉市6区 → 千葉市1つ）。市コードは政令市の表で補う。
     戻り値の列に 表示名（地図ラベル用）を追加する。
     """
     if level not in ("ward", "city"):
